@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORBITAL — Explore Earth. Track the Unknown.</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&display=swap">
+<style>
+:root{--bg:#02030a;--glass:rgba(10,18,44,.58);--line:rgba(80,200,255,.22);--tx:#d8e6ff;--mut:#8196c2;--cy:#22d3ee;--bl:#3b82f6;--vi:#8b5cf6;--or:#fb923c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{background:var(--bg) linear-gradient(rgba(80,200,255,.035) 1px,transparent 1px) 0 0/48px 48px;color:var(--tx);font:600 16px/1.5 Rajdhani,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,h4,.o,th{font-family:Orbitron,Eurostile,Arial,sans-serif;font-weight:500;letter-spacing:.08em}
+a{color:var(--cy)}.mut{color:var(--mut)}
+#nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 10px;background:linear-gradient(#02030af2,#02030a00);backdrop-filter:blur(6px)}
+.logo{font-size:18px;font-weight:700;color:#fff;text-decoration:none;letter-spacing:.3em}
+#nav ul{display:flex;list-style:none;padding:0;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+#nav ul a{font:500 11px Orbitron,sans-serif;letter-spacing:.14em;padding:7px 10px;color:var(--mut);text-decoration:none;white-space:nowrap;border-radius:8px;transition:.25s}
+#nav ul a:hover{color:#fff;text-shadow:0 0 12px var(--cy);background:#22d3ee14}
+#sb{background:none;border:1px solid var(--line);color:var(--cy);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+#utc{font-size:12px;color:var(--cy);white-space:nowrap}
+.badge{font:500 10px Orbitron,sans-serif;letter-spacing:.1em;padding:3px 9px;border-radius:99px;border:1px solid;white-space:nowrap;display:inline-block}
+.b-sim{color:var(--or);border-color:#fb923c66;background:#fb923c14}.b-ref{color:#a78bfa;border-color:#a78bfa66;background:#a78bfa14}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 0 28px rgba(34,211,238,.07) inset,0 10px 40px #0009}
+#home{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden;background:radial-gradient(60% 50% at 78% 20%,#4c1d9533,transparent),radial-gradient(50% 50% at 15% 85%,#0e749044,transparent),radial-gradient(#071030,#02030a)}
+#gl{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#tip{position:absolute;display:none;pointer-events:none;padding:4px 10px;font-size:13px;background:#02030acc;border:1px solid var(--cy);border-radius:8px;z-index:5}
+.ht{position:absolute;left:5vw;bottom:8vh;max-width:min(560px,90vw);pointer-events:none}
+.ht h1{font-size:clamp(38px,8vw,92px);font-weight:700;line-height:1;letter-spacing:.14em;background:linear-gradient(90deg,#fff 20%,#7dd3fc 60%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px #22d3ee66)}
+.ht p{margin:10px 0;font-size:clamp(15px,2vw,19px);color:#b6c8ee}
+.ctl{position:absolute;left:5vw;top:84px;display:flex;gap:6px;align-items:center;padding:6px 10px;font-size:11px}
+.ctl button,.btn{font:500 11px Orbitron,sans-serif;letter-spacing:.12em;color:var(--tx);background:#22d3ee10;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;transition:.25s}
+.ctl button:hover,.btn:hover,.ctl .on{background:#22d3ee33;box-shadow:0 0 14px #22d3ee55;color:#fff}
+.btn{padding:11px 16px;width:100%;margin-top:14px;background:linear-gradient(90deg,#22d3ee33,#8b5cf633)}
+.lg{position:absolute;right:3vw;bottom:5vh;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:260px;font-size:13px;color:var(--mut)}.lg button{all:unset;cursor:pointer;display:flex;align-items:center;padding:3px 8px;border-radius:8px;transition:.25s}.lg button:hover{background:#22d3ee22;color:#fff}.lg button.off{opacity:.35}.lg button:focus-visible{outline:2px solid var(--cy)}
+.lg i,.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#panel{position:absolute;right:3vw;top:84px;bottom:5vh;width:min(390px,92vw);overflow:auto;padding:18px;transform:translateX(130%);opacity:0;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;z-index:6}
+#panel.on{transform:none;opacity:1}
+#panel h4,.card h4{font-size:11px;color:var(--cy);margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px}.kv span{color:var(--mut)}.kv b{text-align:right;color:#fff;font-weight:600}
+.x{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer}
+@media(max-width:700px){#panel{top:auto;right:0;left:0;bottom:0;width:auto;max-height:64%;border-radius:18px 18px 0 0;transform:translateY(110%)}#panel.on{transform:none}.lg{display:none}#utc{display:none}}
+section.s{padding:84px 5vw 24px;max-width:1320px;margin:auto}
+.sh{margin-bottom:18px}.sh h2{font-size:clamp(18px,2.6vw,28px);color:#fff}.sh p{color:var(--mut);max-width:70ch}
+.g{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.card{padding:18px}.card h3{font-size:14px;color:#fff}.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #ffffff12;font-size:14px;white-space:nowrap}th{font-size:10px;color:var(--cy)}
+tbody tr[data-id]{cursor:pointer}tbody tr[data-id]:hover{background:#22d3ee14}
+input,select{font:600 15px Rajdhani,sans-serif;color:var(--tx);background:#050a1e;border:1px solid var(--line);border-radius:10px;padding:10px 14px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.cr{display:grid;gap:4px;margin:14px 0}.cr>span{font-size:13px;color:var(--mut)}.bar{display:flex;align-items:center;gap:10px;height:22px}.bar i{display:block;height:8px;border-radius:4px;box-shadow:0 0 10px currentColor;transition:width 1s}.bar b{font-size:13px}
+.empty{display:grid;place-items:center;gap:10px;text-align:center;padding:28px 12px;color:var(--mut)}
+.radar{width:70px;height:70px;border-radius:50%;border:1px solid var(--cy);background:conic-gradient(from 0deg,#22d3ee66,transparent 35%);animation:sp 1.6s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+#boot{position:fixed;inset:0;z-index:99;background:#02030a;display:grid;place-content:center;justify-items:center;gap:18px;color:var(--cy);font-size:12px;transition:opacity .8s}
+#boot.off{opacity:0;pointer-events:none}
+#cur{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid var(--cy);border-radius:50%;pointer-events:none;z-index:98;display:none;transition:width .2s,height .2s,margin .2s,background .2s}
+#cur.big{width:44px;height:44px;margin:-22px 0 0 -22px;background:#22d3ee22}
+@media(hover:hover) and (pointer:fine){#cur{display:block}}
+#mo{position:fixed;inset:0;z-index:80;background:#02030af5;overflow:auto;padding:90px 5vw 40px;display:none}#mo.on{display:block}#mo>div{max-width:820px;margin:auto}
+.cv{max-width:100%;height:auto}#gm{width:100%;height:auto;border-radius:10px;background:#04102a}
+footer{padding:50px 5vw 40px;color:var(--mut);text-align:center;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}html{scroll-behavior:auto}}
+</style></head><body>
+<div id="boot"><div class="radar"></div><span class="o">ACQUIRING SIGNAL…</span></div><div id="cur"></div>
+<header id="nav"><a class="logo" href="#home">ORBITAL</a>
+<ul><li><a href="#home">HOME</a></li><li><a href="#tracker">LIVE TRACKER</a></li><li><a href="#satellites">SATELLITES</a></li><li><a href="#orbits">ORBITS</a></li><li><a href="#launches">LAUNCHES</a></li><li><a href="#stations">SPACE STATIONS</a></li><li><a href="#ground">GROUND STATIONS</a></li><li><a href="#analytics">ANALYTICS</a></li></ul>
+<button id="sb" aria-label="Search satellites">⌕</button><span id="utc" class="o"></span>
+<span class="badge b-sim" title="This hosted page cannot reach live tracking APIs. Positions are computed from published orbital elements.">● SIMULATED · NO LIVE FEED</span></header>
+
+<section id="home"><canvas id="gl"></canvas><div id="tip"></div>
+<div class="ht"><h1>ORBITAL</h1><p>Explore Earth. Track the Unknown. Understand the Universe.</p><span class="badge b-sim">SIMULATED POSITIONS · CIRCULAR-ORBIT MODEL</span></div>
+<div class="ctl glass"><span class="o">TIME</span><button data-v="1">1×</button><button data-v="60">60×</button><button data-v="120" class="on">120×</button><button data-v="600">600×</button><button id="tr">AUTO TOUR</button><button id="rs">RESET</button></div>
+<div class="lg" id="lg"></div>
+<aside id="panel" class="glass" aria-live="polite"></aside></section>
+
+<section class="s" id="tracker"><div class="sh"><h2>Live tracker</h2><p>Search by name, NORAD ID, country or mission type. Select a row to fly to that satellite. Positions are simulated from each orbit’s published altitude and inclination.</p></div>
+<input id="q" placeholder="Search: ISS, 25544, India, weather…" aria-label="Search satellites"><div class="glass card tw" style="margin-top:14px"><table><thead><tr><th>NAME</th><th>NORAD</th><th>COUNTRY</th><th>MISSION</th><th>ORBIT</th><th>ALT km</th><th>SIM POSITION</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+<section class="s" id="satellites"><div class="sh"><h2>Mission of the day</h2><p>One historic or active mission, rotated daily from a curated list.</p></div><div class="glass card" id="md"></div></section>
+
+<section class="s" id="orbits"><div class="sh"><h2>Orbit comparison</h2><p>Pick two satellites. Both orbit rings light up on the globe above.</p></div>
+<div class="g"><div><select id="ca" aria-label="Satellite A"></select></div><div><select id="cb" aria-label="Satellite B"></select></div></div><div class="glass card" id="cr" style="margin-top:14px"></div></section>
+
+<section class="s" id="launches"><div class="sh"><h2>Launch watch and space weather</h2><p>These two panels need live feeds. Until one is connected they show an empty state instead of made-up numbers.</p></div>
+<div class="g"><div class="glass card"><h3>Upcoming launches</h3><div class="tw"><table><thead><tr><th>MISSION</th><th>PROVIDER</th><th>VEHICLE</th><th>SITE</th><th>T-MINUS</th><th>STATUS</th></tr></thead></table></div><div class="empty"><div class="radar"></div><b>No launch schedule loaded</b><span>Connect <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launch Library 2</a> to fill this table and start countdown timers.</span></div></div>
+<div class="glass card"><h3>Space weather</h3><div class="empty"><div class="radar"></div><b>No space-weather feed loaded</b><span>Solar activity, Kp index and alerts come from <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a> once connected.</span></div></div></div></section>
+
+<section class="s" id="stations"><div class="sh"><h2>Space stations</h2><p>Orbital values are simulated. For real pass times, use a tracker with your own location.</p></div><div class="g" id="st"></div></section>
+
+<section class="s" id="ground"><div class="sh"><h2>Ground station network</h2><p>Selected tracking sites. Coordinates are approximate. They also glow on the globe.</p></div>
+<div class="g"><div class="glass card"><canvas id="gm" width="900" height="450"></canvas></div><div class="glass card tw"><table><thead><tr><th>STATION</th><th>OPERATOR</th><th>ROLE</th></tr></thead><tbody id="gs"></tbody></table></div></div></section>
+
+<section class="s" id="analytics"><div class="sh"><h2>Space intelligence</h2><p>Rounded figures from public compilations circa 2023–24, for orientation only. <span class="badge b-ref">APPROX · NOT LIVE</span></p></div>
+<div class="g"><div class="glass card"><h3>Satellites by country (log scale)</h3><canvas id="c1" height="230"></canvas></div>
+<div class="glass card"><h3>Satellites by purpose · click a slice</h3><canvas id="c2" height="230"></canvas><div id="pd" class="mut" style="margin-top:8px">Select a category to see examples.</div></div>
+<div class="glass card"><h3>Orbital launch attempts per year</h3><canvas id="c3" height="230"></canvas></div>
+<div class="glass card"><h3>Active satellites by orbit</h3><canvas id="c4" height="230"></canvas></div></div></section>
+<footer>ORBITAL · Positions are simulated, not telemetry. Designators and NORAD IDs are shown as “—” where unconfirmed; verify at <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>.</footer>
+<div id="mo"><div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),rad=Math.PI/180,MU=398600.4418,RE=6371,WE=2*Math.PI/86164,f=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d});
+const CAT={comm:['#22d3ee','Communications'],nav:['#a78bfa','Navigation'],wx:['#60a5fa','Weather'],sci:['#fb923c','Scientific research'],eo:['#4ade80','Earth observation'],mil:['#f43f5e','Military and defence'],stn:['#facc15','Space station']};
+// id,name,cat,alt km,incl°,RAAN° (GEO: 0),phase° (GEO: longitude),country,operator,launch,designator,NORAD,purpose
+const D=[
+['iss','ISS (ZARYA)','stn',420,51.64,40,0,'International','NASA · Roscosmos · ESA · JAXA · CSA','1998-11-20','1998-067A',25544,'Crewed orbital laboratory'],
+['tg','Tiangong (Tianhe)','stn',390,41.47,200,90,'China','CMSA','2021-04-29','2021-035A',48274,'Crewed space station'],
+['hst','Hubble Space Telescope','sci',535,28.47,110,200,'USA / Europe','NASA · ESA','1990-04-24','1990-037B',20580,'Optical and ultraviolet space telescope'],
+['n20','NOAA-20 (JPSS-1)','wx',824,98.7,300,30,'USA','NOAA · NASA','2017-11-18','2017-073A',43013,'Polar-orbiting weather and climate imaging'],
+['s2a','Sentinel-2A','eo',786,98.62,60,150,'European Union','ESA · European Commission','2015-06-23','2015-028A',40697,'Land and coastal multispectral imaging'],
+['l9','Landsat 9','eo',705,98.2,250,260,'USA','NASA · USGS','2021-09-27','2021-088A',49260,'Land-surface imaging'],
+['gps','GPS III SV01','nav',20200,55,20,0,'USA','US Space Force','2018-12-23','2018-109A',43873,'Global positioning and timing'],
+['gal','Galileo (representative)','nav',23222,56,140,120,'European Union','EUSPA · ESA','—','—','—','Global positioning and timing'],
+['glo','GLONASS-M (representative)','nav',19130,64.8,260,60,'Russia','Roscosmos','—','—','—','Global positioning and timing'],
+['g18','GOES-18','wx',35786,0,0,-137,'USA','NOAA · NASA','2022-03-01','2022-021A',51850,'Geostationary weather imaging (western Americas)'],
+['m11','Meteosat-11','wx',35786,0,0,0,'Europe','EUMETSAT','2015-07-15','2015-034A',40732,'Geostationary weather imaging (Europe, Africa)'],
+['i3r','INSAT-3DR','wx',35786,0,0,74,'India','ISRO','2016-09-08','—','—','Geostationary meteorology and search and rescue'],
+['sl','Starlink (representative)','comm',550,53,80,10,'USA','SpaceX','2019 onward','—','—','Broadband internet constellation'],
+['iri','Iridium NEXT (representative)','comm',780,86.4,330,100,'USA','Iridium','2017-01-14 onward','—','—','Global voice and data constellation'],
+['yao','Yaogan (representative, approx.)','mil',600,97.8,160,230,'China','PLA','2006 onward','—','—','Remote sensing, reported defence use']];
+const S=D.map(([id,name,cat,alt,inc,r,ph,country,org,launch,desig,norad,purpose])=>{const a=RE+alt;return{id,name,cat,alt,inc,i:inc*rad,r:r*rad,ph:ph*rad,country,org,launch,desig,norad,purpose,a,n:Math.sqrt(MU/a**3),T:2*Math.PI*Math.sqrt(a**3/MU)/60,v:Math.sqrt(MU/a),vr:1+.2*Math.log(1+alt/500),status:'Active (verify live)',
+type:alt>35000?'GEO':alt>2000?'MEO':(inc>96&&inc<100.5&&alt<1000)?'SSO':inc>80?'Polar':'LEO'}});
+const PU=(s,u)=>{const x=s.a*Math.cos(u),sn=Math.sin(u),y=s.a*sn*Math.cos(s.i),z=s.a*sn*Math.sin(s.i),c=Math.cos(s.r),d=Math.sin(s.r);return[x*c-y*d,x*d+y*c,z]};
+const pos=(s,t)=>PU(s,s.ph+s.n*t);
+const geo=(s,t)=>{const p=pos(s,t);return{lat:Math.asin(p[2]/s.a)/rad,lon:((Math.atan2(p[1],p[0])-WE*t)/rad+540)%360-180}};
+const fg=g=>`${Math.abs(g.lat).toFixed(1)}°${g.lat<0?'S':'N'} ${Math.abs(g.lon).toFixed(1)}°${g.lon<0?'W':'E'}`;
+const V3=(p,k)=>new THREE.Vector3(p[0]*k,p[2]*k,-p[1]*k);
+const kv=a=>a.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
+// land polygons [lon,lat]
+const L=[[[-168,66],[-156,71],[-125,70],[-95,72],[-80,68],[-62,60],[-55,50],[-67,45],[-76,35],[-81,25],[-97,26],[-105,20],[-95,16],[-85,10],[-79,8],[-90,15],[-106,23],[-117,32],[-124,40],[-125,49],[-140,60],[-165,60]],
+[[-55,60],[-45,60],[-20,70],[-20,82],[-60,82],[-70,76]],[[-80,8],[-60,10],[-35,-5],[-40,-22],[-58,-38],[-65,-55],[-75,-50],[-72,-30],[-70,-18],[-81,-5]],
+[[-17,21],[-6,36],[10,37],[32,31],[43,12],[51,12],[40,-15],[33,-27],[20,-35],[12,-18],[9,4],[-8,5],[-17,14]],
+[[-10,36],[-9,43],[-2,48],[5,54],[10,58],[20,70],[40,68],[70,73],[110,77],[140,72],[180,68],[180,62],[160,58],[140,50],[130,40],[122,30],[110,20],[105,10],[100,2],[98,15],[90,22],[80,10],[73,20],[67,25],[57,25],[50,30],[36,36],[27,37],[22,38],[13,42],[3,43]],
+[[35,30],[43,12],[55,17],[58,23],[50,30]],[[114,-22],[130,-12],[142,-11],[153,-27],[146,-39],[135,-35],[115,-34]],[[-5,50],[2,52],[-3,58]],[[130,32],[141,36],[142,44],[138,38]]];
+const land=(c,w,h)=>{c.beginPath();L.forEach(p=>{p.forEach(([lo,la],i)=>{const x=(lo+180)/360*w,y=(90-la)/180*h;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()})};
+const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+const rnd=Math.random;
+// textures: procedural, seamless 3D-noise biomes, coastal shallows, city lights, ocean specular
+const W=innerWidth<700?1024:2048,H=W/2;
+const hs=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967295};
+const lp=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
+function vn(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),u=sm(x-X),v=sm(y-Y),w=sm(z-Z);return lp(lp(lp(hs(X,Y,Z),hs(X+1,Y,Z),u),lp(hs(X,Y+1,Z),hs(X+1,Y+1,Z),u),v),lp(lp(hs(X,Y,Z+1),hs(X+1,Y,Z+1),u),lp(hs(X,Y+1,Z+1),hs(X+1,Y+1,Z+1),u),v),w)}
+const fbm=(x,y,z,o)=>{let a=.5,s=0,k=0;for(let i=0;i<o;i++){s+=a*vn(x,y,z);k+=a;x*=2.03;y*=2.03;z*=2.03;a*=.5}return s/k};
+const c01=v=>v<0?0:v>1?1:v,mixTo=(o,a,b,t)=>{o[0]=a[0]+(b[0]-a[0])*t;o[1]=a[1]+(b[1]-a[1])*t;o[2]=a[2]+(b[2]-a[2])*t;return o};
+const K={jun:[22,84,40],grs:[80,120,56],bor:[70,92,70],d1:[192,158,100],d2:[224,194,140],mnt:[128,112,98],ice:[242,247,252],deep:[5,24,62],mid:[10,64,128],shl:[36,184,200]},C=[0,0,0],C2=[0,0,0],D2=[0,0,0];
+const[mc,mk]=cvs(W,H);mk.fillStyle='#000';mk.fillRect(0,0,W,H);land(mk,W,H);mk.fillStyle='#fff';mk.fill();
+const[hc,hk]=cvs(W,H);hk.fillStyle='#000';hk.fillRect(0,0,W,H);land(hk,W,H);hk.shadowColor='#fff';hk.shadowBlur=W/70;hk.fillStyle='#fff';hk.fill();
+const M=mk.getImageData(0,0,W,H).data,HH=hk.getImageData(0,0,W,H).data,dd=new Uint8ClampedArray(W*H*4),nn=new Uint8ClampedArray(W*H*4),ss=new Uint8ClampedArray(W*H*4);
+for(let y=0;y<H;y++){const la=(.5-(y+.5)/H)*Math.PI,cc=Math.cos(la),sy=Math.sin(la),al=Math.abs(la)/rad;
+for(let x=0;x<W;x++){const i=y*W+x,o=((H-1-y)*W+x)*4,lo=((x+.5)/W-.5)*2*Math.PI,px=cc*Math.cos(lo),pz=-cc*Math.sin(lo);let m=M[i*4]/255,lit=0;if(la<-1.12)m=1;
+const co=HH[i*4]/255,n3=fbm(px*3+1,sy*3,pz*3,2);mixTo(C,K.deep,K.mid,c01(n3*1.3));mixTo(C,C,K.shl,Math.pow(co,1.6)*.85*(1-m));
+if(al>70)mixTo(C,C,K.ice,c01((al-70)/6)*c01(.4+n3));
+if(m>.003){const n1=fbm(px*4,sy*4,pz*4,3),n2=fbm(px*10+9,sy*10,pz*10,3);mixTo(C2,K.jun,K.grs,c01(al/45));mixTo(C2,C2,K.bor,c01((al-48)/20));
+const dry=c01((.52-n1)*9)*(al>8&&al<42?1:0);mixTo(D2,K.d1,K.d2,n2);mixTo(C2,C2,D2,dry);mixTo(C2,C2,K.mnt,c01((n2-.6)*6)*(1-dry*.5));mixTo(C2,C2,K.ice,c01((al-64)/8));
+const sh=.8+.4*n2;C2[0]*=sh;C2[1]*=sh;C2[2]*=sh;mixTo(C,C,C2,m);
+if(m>.5&&al<62&&la>-1){lit=Math.pow(c01((fbm(px*16,sy*16,pz*16,2)-.55)*5),2)*(1-dry*.85)}}
+dd[o]=C[0];dd[o+1]=C[1];dd[o+2]=C[2];dd[o+3]=255;nn[o]=255*lit;nn[o+1]=190*lit;nn[o+2]=100*lit;nn[o+3]=255;ss[o]=255*(1-m);ss[o+3]=255}}
+const CW=1024,CH=512,cd=new Uint8ClampedArray(CW*CH*4);
+for(let y=0;y<CH;y++){const la=(.5-(y+.5)/CH)*Math.PI,c=Math.cos(la),sy=Math.sin(la);for(let x=0;x<CW;x++){const lo=((x+.5)/CW-.5)*2*Math.PI,px=c*Math.cos(lo),pz=-c*Math.sin(lo),w=fbm(px*2.2+5,sy*2.2,pz*2.2,3),v=fbm(px*4.5+w*1.6,sy*4.5+w,pz*4.5,4),o=((CH-1-y)*CW+x)*4;cd[o]=cd[o+1]=cd[o+2]=255;cd[o+3]=c01((v-.46)*4.2)*215}}
+const DT=(a,w,h)=>{const t=new THREE.DataTexture(a,w,h,THREE.RGBAFormat);t.wrapS=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+const[gc,gx]=cvs(64,64);const gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'#fff');gg.addColorStop(.25,'rgba(255,255,255,.5)');gg.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);
+const TX=c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+// scene
+const cv=$('#gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,200);cam.position.set(0,2,22);
+const size=()=>{const h=$('#home');R.setSize(h.clientWidth,h.clientHeight,false);cam.aspect=h.clientWidth/h.clientHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+const SUN=new THREE.Vector3(1,.25,.6).normalize();
+const WV='varying vec2 u;varying vec3 N,P;void main(){u=uv;N=normalize(mat3(modelMatrix)*normal);P=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.ShaderMaterial({uniforms:{d:{value:DT(dd,W,H)},n:{value:DT(nn,W,H)},s:{value:DT(ss,W,H)},sun:{value:SUN}},vertexShader:WV,
+fragmentShader:'uniform sampler2D d,n,s;uniform vec3 sun;varying vec2 u;varying vec3 N,P;void main(){vec3 nn=normalize(N);float l=dot(nn,sun);float m=smoothstep(-.1,.22,l);vec3 V=normalize(cameraPosition-P);vec3 day=texture2D(d,u).rgb*(.1+1.1*max(l,0.));float tw=smoothstep(-.12,.04,l)*smoothstep(.3,.04,l);day+=vec3(.9,.35,.12)*tw*.2;vec3 nt=texture2D(n,u).rgb*2.2+vec3(.004,.008,.02);float sp=texture2D(s,u).r;day+=vec3(1.,.93,.8)*pow(max(dot(reflect(-sun,nn),V),0.),55.)*sp*1.1*step(0.,l);float rim=pow(1.-max(dot(nn,V),0.),3.);vec3 col=mix(nt,day,m);col+=vec3(.2,.45,1.)*rim*.55*smoothstep(-.2,.35,l);gl_FragColor=vec4(col,1.);}'}));sc.add(earth);
+const cl=new THREE.Mesh(new THREE.SphereGeometry(1.012,64,48),new THREE.ShaderMaterial({uniforms:{t:{value:DT(cd,CW,CH)},sun:{value:SUN}},vertexShader:WV,transparent:true,depthWrite:false,
+fragmentShader:'uniform sampler2D t;uniform vec3 sun;varying vec2 u;varying vec3 N,P;void main(){float l=dot(normalize(N),sun);vec4 c=texture2D(t,u);gl_FragColor=vec4(vec3(.96,.98,1.)*(.05+.95*smoothstep(-.1,.3,l)),c.a*.85);}'}));sc.add(cl);
+sc.add(new THREE.Mesh(new THREE.SphereGeometry(1.15,64,48),new THREE.ShaderMaterial({vertexShader:'varying vec3 N;void main(){N=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 N;void main(){float i=pow(.62-dot(N,vec3(0,0,1.)),4.);gl_FragColor=vec4(.25,.55,1.,1.)*i*1.6;}',side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})));
+const sp=[],sk=[],star=(v,c)=>{sp.push(v.x,v.y,v.z);sk.push(c.r,c.g,c.b)};
+for(let i=0;i<2200;i++)star(new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).setLength(55+rnd()*25),new THREE.Color().setHSL(.55+rnd()*.15,.5,.6+rnd()*.35));
+for(let i=0;i<4500;i++)star(new THREE.Vector3(rnd()-.5,(rnd()-.5)*.1*rnd(),rnd()-.5).setLength(70).applyEuler(new THREE.Euler(.5,.3,.9)),new THREE.Color().setHSL(.6+rnd()*.15,.5,.25+rnd()*.25));
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(sk,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({size:.3,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));sc.add(stars);
+const ll=(la,lo,r)=>new THREE.Vector3(r*Math.cos(la*rad)*Math.cos(lo*rad),r*Math.sin(la*rad),-r*Math.cos(la*rad)*Math.sin(lo*rad));
+// nadir beam and ground footprint (horizon circle) for the selected satellite
+const bm=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({transparent:true,opacity:.8}));
+const fp=new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(192),3)),new THREE.LineBasicMaterial({transparent:true,opacity:.9}));
+[bm,fp].forEach(o=>{o.frustumCulled=false;o.visible=false;sc.add(o)});
+function beam(){bm.visible=fp.visible=!!sel;if(!sel)return;const p=sel.g.position,n=p.clone().normalize(),a=new THREE.Vector3(0,1,0).cross(n);if(a.lengthSq()<1e-4)a.set(1,0,0);a.normalize();const b=n.clone().cross(a),r=Math.acos(1/(1+sel.alt/RE)),A=bm.geometry.attributes.position,F=fp.geometry.attributes.position;
+A.setXYZ(0,p.x,p.y,p.z);A.setXYZ(1,n.x*1.005,n.y*1.005,n.z*1.005);A.needsUpdate=true;
+for(let k=0;k<64;k++){const t=k/64*2*Math.PI,v=n.clone().multiplyScalar(Math.cos(r)).addScaledVector(a,Math.cos(t)*Math.sin(r)).addScaledVector(b,Math.sin(t)*Math.sin(r)).multiplyScalar(1.01);F.setXYZ(k,v.x,v.y,v.z)}
+F.needsUpdate=true;fp.material.color.set(CAT[sel.cat][0]);bm.material.color.copy(fp.material.color)}
+// ground stations + illustrative launch arc (children of Earth, so they rotate with it)
+const G=[['Goldstone DSN','NASA JPL','Deep-space tracking',35.43,-116.89],['Madrid DSN','NASA · INTA','Deep-space tracking',40.43,-4.25],['Canberra DSN','NASA · CSIRO','Deep-space tracking',-35.4,148.98],['SvalSat, Svalbard','KSAT','Polar-orbit downlinks',78.23,15.4],['Kourou','CNES · ESA','Launch and tracking',5.25,-52.8],['Wallops','NASA','Launch and tracking',37.94,-75.46],['ISTRAC, Bengaluru','ISRO','Telemetry and command',13.03,77.52],['Malargüe','ESA','Deep-space tracking',-35.78,-69.4]];
+G.forEach(([n,,,la,lo])=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:TX(gc),color:0xfb923c,blending:THREE.AdditiveBlending,depthWrite:false}));m.scale.set(.06,.06,1);m.position.copy(ll(la,lo,1.01));earth.add(m)});
+const lc=new THREE.QuadraticBezierCurve3(ll(28.5,-80.6,1.005),ll(31,-68,1.2),ll(33,-48,1.16));
+earth.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(lc.getPoints(40)),new THREE.LineBasicMaterial({color:0xfb923c,transparent:true,opacity:.8})));
+const ld=new THREE.Sprite(new THREE.SpriteMaterial({map:TX(gc),color:0xffe0b0,blending:THREE.AdditiveBlending,depthWrite:false}));ld.scale.set(.09,.09,1);earth.add(ld);
+// satellites
+const hits=[];
+S.forEach(s=>{const col=new THREE.Color(CAT[s.cat][0]),pts=[];for(let k=0;k<200;k++)pts.push(V3(PU(s,k/200*2*Math.PI),s.vr/s.a));
+s.l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.22}));sc.add(s.l);
+const g=new THREE.Group(),k=s.cat==='stn'?1.8:1;g.add(new THREE.Mesh(new THREE.BoxGeometry(.02*k,.02*k,.034*k),new THREE.MeshBasicMaterial({color:col})));
+[-1,1].forEach(d=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.07*k,.003,.026*k),new THREE.MeshBasicMaterial({color:0x1e40af}));p.position.x=d*.05*k;g.add(p)});
+const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX(gc),color:col,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.set(.13,.13,1);g.add(gl);
+const h=new THREE.Mesh(new THREE.SphereGeometry(.06),new THREE.MeshBasicMaterial({visible:false}));h.userData.s=s;g.add(h);hits.push(h);s.g=g;sc.add(g)});
+// state
+let T=0,spd=120,last=performance.now(),vis=true,sel=null,hov=null,cmpS=[],drag=null,mx=0,my=0;const cs={az:.5,el:.28,d:4.7},ray=new THREE.Raycaster(),mp=new THREE.Vector2(),tip=$('#tip');
+const lines=()=>S.forEach(s=>s.l.material.opacity=sel===s?.95:cmpS.includes(s)?.8:.22);
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('#home'));
+function pick(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;mp.set(mx*2,-my*2);ray.setFromCamera(mp,cam);const h=ray.intersectObjects(hits.filter(x=>x.parent.visible))[0];hov=h?h.object.userData.s:null;tip.style.display=hov?'block':'none';if(hov){tip.textContent=hov.name;tip.style.left=e.clientX-r.left+14+'px';tip.style.top=e.clientY-r.top+14+'px'}cv.style.cursor=hov?'pointer':'grab'}
+cv.onpointerdown=e=>{pick(e);drag={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{pick(e);if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(!sel){cs.az-=dx*.006;cs.el=Math.max(-1.2,Math.min(1.2,cs.el+dy*.006))}}};
+cv.onpointerup=()=>{if(drag&&drag.m<6)select(hov||null);drag=null};
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;T+=dt*spd;if(!vis)return;
+earth.rotation.y=WE*T;cl.rotation.y=WE*T*1.04;stars.rotation.y=now*8e-6+mx*.03;stars.rotation.x=my*.03;
+S.forEach(s=>{s.g.position.copy(V3(pos(s,T),s.vr/s.a));s.g.lookAt(0,0,0)});
+ld.position.copy(lc.getPoint((now/3500)%1));beam();
+let t;if(sel){const q=sel.g.position;t=q.clone().setLength(q.length()+1.1)}else{const d=cs.d*(cam.aspect<1?1.6:1);t=new THREE.Vector3(d*Math.cos(cs.el)*Math.sin(cs.az),d*Math.sin(cs.el),d*Math.cos(cs.el)*Math.cos(cs.az))}
+cam.position.lerp(t,.06);cam.lookAt(0,0,0);R.render(sc,cam);if(sel)pv(sel)}
+requestAnimationFrame(loop);
+// panel
+const P=$('#panel');
+function select(s){sel=s;lines();if(!s){P.classList.remove('on');return}
+P.innerHTML=`<button class="x" id="px" aria-label="Close">✕</button><span class="badge b-sim">SIMULATED POSITION</span><h3 style="margin:10px 0 2px;font-size:17px;color:${CAT[s.cat][0]}">${s.name}</h3><p class="mut" style="font-size:14px">${s.purpose}</p>
+<h4>SATELLITE</h4><div class="kv">${kv([['Designator',s.desig],['NORAD ID',s.norad],['Country',s.country],['Operator',s.org],['Launched',s.launch],['Status',s.status]])}</div>
+<h4>ORBIT <span class="badge b-ref">PUBLISHED ELEMENTS</span></h4><div class="kv">${kv([['Type',s.type],['Altitude',f(s.alt)+' km'],['Velocity',s.v.toFixed(2)+' km/s'],['Period',s.T.toFixed(1)+' min'],['Inclination',s.inc+'°']])}</div><div class="kv" id="lv"></div>
+<h4>PREDICTIONS <span class="badge b-sim">SIMULATED</span></h4><div class="kv" id="pr"></div><canvas id="pc" class="cv" width="240" height="120"></canvas><button class="btn" id="pm">EXPLORE FULL MISSION</button>`;
+P.classList.add('on');$('#px').onclick=()=>select(null);$('#pm').onclick=()=>mission(s);upd()}
+function upd(){if(!sel)return;const s=sel,g=geo(s,T),f2=geo(s,T+5400),u=(s.ph+s.n*T)%(2*Math.PI),nx=((2*Math.PI-u)%(2*Math.PI))/s.n/60;
+$('#lv').innerHTML=kv([['Latitude / longitude',fg(g)]]);
+$('#pr').innerHTML=kv([['Position in 90 min',fg(f2)],['Next equator crossing',s.inc?'in '+nx.toFixed(0)+' min (sim)':'Stationary on equator'],['Visibility passes','<a href="https://www.n2yo.com/'+(s.norad>0?'satellite/?s='+s.norad:'')+'" target="_blank" rel="noopener">needs your location</a>'],['Decay / re-entry','not in dataset'],['Collision alerts','not in dataset']])}
+function pv(s){const c=$('#pc');if(!c)return;const x=c.getContext('2d'),rx=26*s.vr+8,ry=rx*(.3+.7*Math.abs(Math.cos(s.i))),u=s.ph+s.n*T;x.clearRect(0,0,240,120);x.fillStyle='#1d4ed8';x.beginPath();x.arc(120,60,22,0,7);x.fill();x.strokeStyle=CAT[s.cat][0];x.globalAlpha=.6;x.beginPath();x.ellipse(120,60,rx,ry,0,0,7);x.stroke();x.globalAlpha=1;x.fillStyle=CAT[s.cat][0];x.shadowColor=x.fillStyle;x.shadowBlur=10;x.beginPath();x.arc(120+rx*Math.cos(u),60+ry*Math.sin(u),4,0,7);x.fill();x.shadowBlur=0;x.fillStyle='#8196c2';x.font='10px Rajdhani';x.fillText('PREVIEW · NOT TO SCALE',6,114)}
+setInterval(upd,500);
+function mission(s){const m=$('#mo');m.firstElementChild.innerHTML=`<button class="btn" style="width:auto" id="mc">← BACK TO GLOBE</button><h2 style="margin:24px 0 6px;font-size:28px;color:${CAT[s.cat][0]}">${s.name}</h2><p>${s.purpose}. ${s.country}, operated by ${s.org}.</p><div class="glass card" style="margin:18px 0"><div class="kv">${kv([['Designator',s.desig],['NORAD ID',s.norad],['Launched',s.launch],['Orbit type',s.type],['Altitude',f(s.alt)+' km'],['Velocity',s.v.toFixed(2)+' km/s'],['Period',s.T.toFixed(1)+' min'],['Inclination',s.inc+'°']])}</div></div><p class="mut">Orbital values are derived from a circular-orbit model. Confirm against current elements before relying on them.</p>${s.norad>0?`<p><a href="https://www.n2yo.com/satellite/?s=${s.norad}" target="_blank" rel="noopener">Live track on N2YO</a> · <a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=${s.norad}&FORMAT=TLE" target="_blank" rel="noopener">Current elements (TLE)</a></p>`:'<p class="mut">This is a representative entry for a constellation, so it has no single NORAD ID.</p>'}`;m.classList.add('on');$('#mc').onclick=()=>m.classList.remove('on')}
+// controls
+document.querySelectorAll('.ctl [data-v]').forEach(b=>b.onclick=()=>{spd=+b.dataset.v;document.querySelectorAll('.ctl [data-v]').forEach(x=>x.classList.toggle('on',x===b))});
+$('#rs').onclick=()=>{select(null);cs.az=.5;cs.el=.28};
+let tr=0,ti=0;$('#tr').onclick=e=>{const b=e.target;if(tr){clearInterval(tr);tr=0;b.textContent='AUTO TOUR';b.classList.remove('on');return}const go=()=>select(S[ti++%S.length]);go();tr=setInterval(go,6500);b.textContent='STOP TOUR';b.classList.add('on')};
+$('#lg').innerHTML=Object.entries(CAT).map(([k,[c,n]])=>`<button data-k="${k}" title="Show or hide ${n}"><i style="background:${c}"></i>${n}</button>`).join('');
+$('#lg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const off=b.classList.toggle('off');S.filter(s=>s.cat===b.dataset.k).forEach(s=>{s.g.visible=s.l.visible=!off;if(off&&sel===s)select(null)})};
+$('#sb').onclick=()=>{$('#tracker').scrollIntoView();setTimeout(()=>$('#q').focus(),600)};
+setInterval(()=>$('#utc').textContent=new Date().toISOString().slice(11,19)+' UTC',1000);
+// tracker
+let q='';const esc=v=>v.replace(/[<>&"]/g,'');
+function tb(){const k=q.toLowerCase();$('#tb').innerHTML=S.filter(s=>!k||[s.name,s.norad,s.country,CAT[s.cat][1],s.purpose,s.type].join(' ').toLowerCase().includes(k)).map(s=>`<tr data-id="${s.id}"><td><i class="dot" style="background:${CAT[s.cat][0]}"></i>${s.name}</td><td>${s.norad}</td><td>${s.country}</td><td>${CAT[s.cat][1]}</td><td>${s.type}</td><td>${f(s.alt)}</td><td>${fg(geo(s,T))}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">No satellites match “${esc(q)}”. Try a name, country or mission type.</td></tr>`}
+$('#q').oninput=e=>{q=e.target.value;tb()};$('#tb').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r){$('#home').scrollIntoView();select(S.find(s=>s.id===r.dataset.id))}};
+// stations
+function st(){$('#st').innerHTML=S.filter(s=>s.cat==='stn').map(s=>`<div class="glass card"><h3 style="color:${CAT.stn[0]}">${s.name}</h3><p class="mut">${s.purpose} · ${s.country}</p><div class="kv" style="margin-top:10px">${kv([['Altitude',f(s.alt)+' km'],['Velocity',s.v.toFixed(2)+' km/s'],['Period',s.T.toFixed(1)+' min'],['Inclination',s.inc+'°'],['Sim position',fg(geo(s,T))],['Next ground pass','<a href="https://www.n2yo.com/satellite/?s='+s.norad+'" target="_blank" rel="noopener">needs your location</a>']])}</div></div>`).join('')}
+setInterval(()=>{tb();st()},1000);tb();st();
+// ground
+$('#gs').innerHTML=G.map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('');
+{const c=$('#gm').getContext('2d');land(c,900,450);c.fillStyle='#16406e';c.strokeStyle='#22d3ee55';c.fill();c.stroke();G.forEach(([n,,,la,lo])=>{const x=(lo+180)/360*900,y=(90-la)/180*450;c.fillStyle='#fb923c';c.shadowColor='#fb923c';c.shadowBlur=12;c.beginPath();c.arc(x,y,4,0,7);c.fill();c.shadowBlur=0;c.fillStyle='#d8e6ff';c.font='13px Rajdhani';c.fillText(n,x+7,y-6)})}
+// compare
+['#ca','#cb'].forEach((id,i)=>{$(id).innerHTML=S.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');$(id).selectedIndex=i?6:0;$(id).onchange=()=>cmp(true)});
+function cmp(h){const a=S.find(s=>s.id===$('#ca').value),b=S.find(s=>s.id===$('#cb').value);if(h){cmpS=[a,b];lines()}
+$('#cr').innerHTML=[['Altitude (km)','alt',0],['Velocity (km/s)','v',2],['Period (min)','T',1],['Inclination (°)','inc',2]].map(([l,k,d])=>{const m=Math.max(a[k],b[k])||1;return`<div class="cr"><span>${l}</span>${[a,b].map(s=>`<div class="bar" style="color:${CAT[s.cat][0]}"><i style="width:${Math.max(2,s[k]/m*70)}%;background:currentColor"></i><b style="color:#fff">${f(s[k],d)}</b></div>`).join('')}</div>`}).join('')}
+cmp(false);
+// mission of the day
+const MD=[['Sputnik 1','1957','The first artificial satellite, launched by the Soviet Union on 4 October 1957. A polished sphere about 58 cm across and roughly 84 kg, it sent radio beeps for about three weeks and re-entered in January 1958.'],['Explorer 1','1958','America’s first satellite, launched on 31 January 1958. Its Geiger counter led to the discovery of the Van Allen radiation belts.'],['Hubble Space Telescope','1990','Launched on 24 April 1990 and still observing from about 535 km up. Five servicing missions between 1993 and 2009 repaired and upgraded it.'],['Aryabhata','1975','India’s first satellite, built by ISRO and launched on 19 April 1975 aboard a Soviet rocket from Kapustin Yar. It studied X-ray astronomy, aeronomy and solar physics.'],['Landsat 1','1972','Launched on 23 July 1972 as ERTS-1, it began the longest continuous record of Earth’s land surface from space, a record Landsat 9 still extends.'],['International Space Station','1998','Continuously crewed since 2 November 2000, it circles Earth roughly every 92 minutes at about 420 km altitude.']];
+{const m=MD[Math.floor(Date.now()/864e5)%MD.length];$('#md').innerHTML=`<h3 style="font-size:22px;color:#fff">${m[0]}</h3><p class="mut">Launched ${m[1]}</p><p style="max-width:70ch;margin-top:8px">${m[2]}</p>`}
+// charts
+let done=0;new IntersectionObserver(e=>{if(!e[0].isIntersecting||done||typeof Chart==='undefined')return;done=1;
+Chart.defaults.color='#9fb3de';Chart.defaults.font.family='Rajdhani,sans-serif';Chart.defaults.borderColor='#ffffff12';Chart.defaults.animation.duration=1400;
+const CN=[['USA',4500],['United Kingdom',600],['China',540],['Russia',170],['Japan',90],['India',60],['Germany',60]];
+new Chart($('#c1'),{type:'bar',data:{labels:CN.map(x=>x[0]),datasets:[{data:CN.map(x=>x[1]),backgroundColor:'#22d3ee99',borderColor:'#22d3ee',borderWidth:1,borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{type:'logarithmic',min:10}}}});
+const PL=[['Communications',5200,'comm'],['Earth observation',1100,'eo'],['Navigation',150,'nav'],['Scientific research',250,'sci'],['Weather',100,'wx'],['Military and defence',300,'mil'],['Technology demonstration',450,0],['Space exploration',40,0]],PC=['#22d3ee','#4ade80','#a78bfa','#fb923c','#60a5fa','#f43f5e','#facc15','#e879f9'],tot=PL.reduce((a,p)=>a+p[1],0);
+new Chart($('#c2'),{type:'doughnut',data:{labels:PL.map(p=>p[0]),datasets:[{data:PL.map(p=>p[1]),backgroundColor:PC,borderWidth:0}]},options:{cutout:'62%',plugins:{legend:{position:'right',labels:{boxWidth:10}}},onClick:(_,el)=>{if(!el.length)return;const p=PL[el[0].index],ex=p[2]?S.filter(s=>s.cat===p[2]).map(s=>s.name).join(', '):'No examples in this page’s reference set.';$('#pd').innerHTML=`<b style="color:#fff">${p[0]}</b>: about ${f(p[1])} satellites (${(p[1]/tot*100).toFixed(1)}%).<br>Examples shown on the globe: ${ex}`}}});
+new Chart($('#c3'),{type:'line',data:{labels:[2019,2020,2021,2022,2023,2024],datasets:[{data:[102,114,146,186,223,259],borderColor:'#8b5cf6',backgroundColor:'#8b5cf633',fill:true,tension:.35,pointBackgroundColor:'#22d3ee'}]},options:{plugins:{legend:{display:false}}}});
+new Chart($('#c4'),{type:'bar',data:{labels:['LEO','MEO','GEO','HEO'],datasets:[{data:[6700,160,560,60],backgroundColor:['#22d3ee99','#a78bfa99','#fb923c99','#60a5fa99'],borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{type:'logarithmic'}}}})}).observe($('#analytics'));
+// cursor
+const cu=$('#cur');addEventListener('pointermove',e=>{cu.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;cu.classList.toggle('big',!!e.target.closest('a,button,tr[data-id],select,input')||!!hov)});
+setTimeout(()=>$('#boot').classList.add('off'),1100);
+})();
+</script></body></html>
